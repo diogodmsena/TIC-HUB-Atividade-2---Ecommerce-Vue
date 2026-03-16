@@ -31,6 +31,7 @@ export default defineComponent({
         new Product(4, 'Monitor 27"', 1800, { id: 1, title: 'Eletrônicos' }),
       ] as Product[],
       cart: new Cart(),
+      isDark: false,
     }
   },
   computed: {
@@ -41,6 +42,18 @@ export default defineComponent({
       return this.cart.getFinalPrice()
     },
   },
+
+  mounted() {
+    // Quando o app carrega, verifica se o usuário já salvou preferência
+    const savedTheme = localStorage.getItem('theme')
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+
+    if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+      this.isDark = true
+      document.documentElement.classList.add('dark')
+    }
+  },
+
   methods: {
     handleAddToCart(product: Product) {
       this.cart.addItem(product)
@@ -64,6 +77,18 @@ export default defineComponent({
         },
       })
     },
+    toggleDarkMode() {
+      this.isDark = !this.isDark
+      const htmlElement = document.documentElement
+
+      if (this.isDark) {
+        htmlElement.classList.add('dark')
+        localStorage.setItem('theme', 'dark')
+      } else {
+        htmlElement.classList.remove('dark')
+        localStorage.setItem('theme', 'light')
+      }
+    },
   },
 })
 </script>
@@ -79,6 +104,15 @@ export default defineComponent({
         <i class="pi pi-shopping-cart text-3xl text-blue-600"></i>
         Meu E-commerce
       </h1>
+
+      <Button
+        :icon="isDark ? 'pi pi-sun' : 'pi pi-moon'"
+        rounded
+        text
+        aria-label="Alternar Tema"
+        @click="toggleDarkMode"
+        :class="isDark ? 'text-yellow-400' : 'text-gray-600 dark:text-gray-300'"
+      />
     </header>
 
     <div class="flex flex-col lg:flex-row gap-8 items-start w-full">
